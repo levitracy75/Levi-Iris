@@ -1,0 +1,135 @@
+<html>
+  <head>
+    <style>
+      body{
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        background: radial-gradient(circle at top, #7253d5, #2d2d2d 70%);
+        font-family: "Lucida Sans Unicode", "Lucida Grande", sans-serif;
+      }
+      h1{
+        color: #f2f2f2;
+        text-align: center;
+        letter-spacing: 1px;
+        margin-bottom: 30px;
+      }
+      .form{
+        position: relative;
+        width: min(420px, 85vw);
+        padding: 40px 35px 30px;
+        text-align: center;
+        background: linear-gradient(160deg, #c2b8ff 0%, #f0e9ff 100%);
+        border-radius: 32px;
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+        overflow: hidden;
+      }
+      .form::before{
+        content: "";
+        position: absolute;
+        inset: -4px;
+        border-radius: 36px;
+        padding: 4px;
+        background: linear-gradient(135deg, rgba(153,51,255,0.6), rgba(255,255,255,0));
+        -webkit-mask:
+          linear-gradient(#fff 0 0) content-box,
+          linear-gradient(#fff 0 0);
+        mask:
+          linear-gradient(#fff 0 0) content-box,
+          linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor;
+                mask-composite: exclude;
+        pointer-events: none;
+      }
+      form{
+        display: grid;
+        gap: 18px;
+      }
+      label{
+        font-size: 0.85rem;
+        color: #4b4b4b;
+        display: grid;
+        gap: 8px;
+      }
+      label span{
+        font-size: 0.75rem;
+        color: #6b6b6b;
+      }
+      input[type=number]{
+        width: 100%;
+        height: 45px;
+        border: none;
+        border-radius: 18px;
+        text-align: center;
+        font-size: 1rem;
+        background: rgba(255,255,255,0.9);
+        box-shadow: inset 0 2px 6px rgba(0,0,0,0.15);
+      }
+      input[type=number]:focus{
+        outline: 2px solid rgba(153,51,255,0.45);
+        box-shadow: inset 0 3px 8px rgba(0,0,0,0.2);
+      }
+      input[type=submit]{
+        background: linear-gradient(135deg, #b366ff, #9333ea);
+        width: 180px;
+        height: 48px;
+        margin: 12px auto 0;
+        border: none;
+        border-radius: 24px;
+        color: #ffffff;
+        font-weight: bold;
+        letter-spacing: 0.5px;
+        cursor: pointer;
+        transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.3s ease;
+      }
+      input[type=submit]:hover{
+        background: linear-gradient(135deg, #a855f7, #7c3aed);
+        transform: translateY(-2px);
+        box-shadow: 0 12px 24px rgba(0,0,0,0.25);
+      }
+    </style>
+    <title>SVHN Model as a Flask API</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+  </head>
+  <body>
+    <h1>Iris Flower Predictor</h1>
+    <div class="form">
+      <form action="http://localhost:8000/predict" method="post">
+        <input type="hidden" name="return_to" id="return-to-field">
+        <label>
+          Sepal Length
+          <input type="number" name="sepal-length" placeholder="Sepal Length" inputmode="decimal" min="4.3" max="7.9" step="0.1" autofocus required>
+          <span>Accepts values from 4.3 to 7.9</span>
+        </label>
+        <label>
+          Sepal Width
+          <input type="number" name="sepal-width" placeholder="Sepal Width" inputmode="decimal" min="2.0" max="4.4" step="0.1" required>
+          <span>Accepts values from 2.0 to 4.4</span>
+        </label>
+        <label>
+          Petal Length
+          <input type="number" name="petal-length" placeholder="Petal Length" inputmode="decimal" min="1.0" max="6.9" step="0.1" required>
+          <span>Accepts values from 1.0 to 6.9</span>
+        </label>
+        <label>
+          Petal Width
+          <input type="number" name="petal-width" placeholder="Petal Width" inputmode="decimal" min="0.1" max="2.5" step="0.1" required>
+          <span>Accepts values from 0.1 to 2.5</span>
+        </label>
+        <input type="submit" value="Predict">
+      </form>
+    </div>
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        var returnField = document.getElementById("return-to-field");
+        if (returnField) {
+          returnField.value = window.location.href;
+        }
+      });
+    </script>
+  </body>
+</html>

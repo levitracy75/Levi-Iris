@@ -1,0 +1,188 @@
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Iris Flower Predictor</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+      body {
+        background-color: #202124;
+        font-family: "Lucida Sans Unicode", "Lucida Grande", sans-serif;
+        color: #f2f2f2;
+        margin: 0;
+      }
+      h1 {
+        text-align: center;
+        padding: 30px 0 10px;
+        margin: 0;
+      }
+      .container {
+        max-width: 960px;
+        margin: 0 auto 40px;
+        padding: 0 20px;
+      }
+      .cards {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+      }
+      .card {
+        background-color: #2c2f36;
+        border-radius: 12px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        padding: 20px;
+        flex: 1 1 260px;
+      }
+      .card.wide {
+        flex: 1 1 100%;
+      }
+      .card h2, .card h3 {
+        margin-top: 0;
+        color: #b8a4ff;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+      }
+      th, td {
+        padding: 8px 12px;
+        text-align: left;
+        border-bottom: 1px solid #3f4350;
+      }
+      th {
+        color: #d5c9ff;
+      }
+      .prob-bar {
+        height: 8px;
+        border-radius: 4px;
+        background: linear-gradient(90deg, #8b5cf6, #c4b5fd);
+      }
+      .placeholder {
+        color: #c3c3c3;
+        font-style: italic;
+      }
+      #pca-chart {
+        width: 100%;
+        height: 420px;
+      }
+      a {
+        color: #a98fff;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Iris Flower Predictor</h1>
+    <div class="container">
+      <div class="cards">
+        <div class="card">
+          <h2>Prediction</h2>
+          {% if response %}
+            <p>The flower is most likely <strong>{{ response }}</strong>.</p>
+            {% if rationale %}
+              <p>{{ rationale }}</p>
+            {% endif %}
+            <p class="placeholder">This page will return to the home screen in 20 seconds.</p>
+          {% else %}
+            <p class="placeholder">Submit measurements from the <a href="/">home page</a> to see a prediction and explanation.</p>
+          {% endif %}
+        </div>
+        <div class="card">
+          <h3>Confidence by Class</h3>
+          {% if probabilities %}
+            <table>
+              <thead>
+                <tr>
+                  <th>Class</th>
+                  <th>Probability</th>
+                  <th style="width: 40%;"> </th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for row in probabilities %}
+                  <tr>
+                    <td>{{ row.class }}</td>
+                    <td>{{ (row.probability * 100) | round(2) }}%</td>
+                    <td>
+                      <div class="prob-bar" style="width: {{ (row.probability * 100) | round(2) }}%;"></div>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          {% else %}
+            <p class="placeholder">Probabilities will appear once a prediction is made.</p>
+          {% endif %}
+        </div>
+        <div class="card wide">
+          <h3>How Your Sample Compares</h3>
+          <div id="pca-chart"></div>
+            <p class="placeholder">The chart shows a 2D PCA projection of the training data (clusters) with your measurement plotted as a star.</p>
+        </div>
+      </div>
+    </div>
+    <script>
+      const scatterPoints = {{ scatter_points | tojson }};
+      const newPoint = {{ new_point | tojson }};
+      const classNames = {{ class_names | tojson }};
+
+      const palette = ["#8b5cf6", "#ff7f50", "#2dd4bf", "#fbbf24", "#f472b6", "#4ade80"];
+      const classColors = {};
+      classNames.forEach((name, index) => {
+        classColors[name] = palette[index % palette.length];
+      });
+
+      const traces = classNames.map((name) => {
+        const pts = scatterPoints.filter((p) => p.label === name);
+        return {
+          x: pts.map((p) => p.x),
+          y: pts.map((p) => p.y),
+          mode: "markers",
+          type: "scatter",
+          name: name,
+          marker: {
+            color: classColors[name],
+            size: 10,
+            opacity: 0.75
+          }
+        };
+      });
+
+      if (newPoint) {
+        traces.push({
+          x: [newPoint.x],
+          y: [newPoint.y],
+          mode: "markers",
+          type: "scatter",
+          name: "Your sample",
+          marker: {
+            color: "#ffffff",
+            size: 16,
+            symbol: "star",
+            line: { color: "#1f2933", width: 2 }
+          }
+        });
+      }
+
+      const layout = {
+        paper_bgcolor: "#2c2f36",
+        plot_bgcolor: "#2c2f36",
+        font: { color: "#e8e8e8" },
+        xaxis: { title: "Principal Component 1", gridcolor: "#3f4350" },
+        yaxis: { title: "Principal Component 2", gridcolor: "#3f4350" },
+        legend: { orientation: "h", yanchor: "bottom", y: -0.2 },
+        margin: { l: 60, r: 40, t: 20, b: 60 }
+      };
+
+      Plotly.newPlot("pca-chart", traces, layout, {responsive: true});
+    </script>
+    {% if auto_refresh and refresh_target %}
+    <script>
+      const refreshTarget = {{ refresh_target | tojson }};
+      setTimeout(() => {
+        window.location.href = refreshTarget;
+      }, 20000);
+    </script>
+    {% endif %}
+  </body>
+</html>
